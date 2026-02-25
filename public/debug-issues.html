@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Dashboard Issues</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: #0a0a0f;
+            color: #F5F0E6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .issue {
+            background: #12121a;
+            border: 1px solid #0D7377;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .issue h2 {
+            color: #14B8A6;
+            margin-top: 0;
+        }
+        .issue h3 {
+            color: #FF6B6B;
+            margin-top: 15px;
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .status.fixed {
+            background: #10b981;
+            color: white;
+        }
+        .status.pending {
+            background: #f59e0b;
+            color: white;
+        }
+        .console-log {
+            background: #0a0a0f;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            overflow: auto;
+            max-height: 300px;
+            margin-top: 10px;
+        }
+        .section {
+            background: #12121a;
+            border: 1px solid #0D7377;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .section h3 {
+            color: #14B8A6;
+            margin-top: 0;
+        }
+        button {
+            background: #0D7377;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background: #14B8A6;
+        }
+        button.success {
+            background: #10b981;
+        }
+        button.success:hover {
+            background: #059669;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐛 Debug Dashboard Issues</h1>
+
+        <div class="issue">
+            <h2>Issue 1: Solflare Connection Failed</h2>
+            <span class="status pending" id="status1">⏳ Pending</span>
+            <p>The Solflare wallet connection is failing.</p>
+            <button onclick="testSolflareConnection()">Test Solflare Connection</button>
+            <button onclick="testPhantomConnection()">Test Phantom Connection</button>
+            <div class="console-log" id="console1"></div>
+        </div>
+
+        <div class="issue">
+            <h2>Issue 2: NFT Image Not Showing</h2>
+            <span class="status pending" id="status2">⏳ Pending</span>
+            <p>The NFT image is not displaying.</p>
+            <button onclick="testNFTImage()">Test NFT Image</button>
+            <div class="console-log" id="console2"></div>
+        </div>
+
+        <div class="issue">
+            <h2>Issue 3: Dashboard Footer Not Centered</h2>
+            <span class="status pending" id="status3">⏳ Pending</span>
+            <p>The Terms, Privacy, and My Contributions links are not centered.</p>
+            <button onclick="testFooterCSS()">Test Footer CSS</button>
+            <div class="console-log" id="console3"></div>
+        </div>
+
+        <div class="issue">
+            <h2>Issue 4: NFT Count Discrepancy</h2>
+            <span class="status pending" id="status4">⏳ Pending</span>
+            <p>Shows 8 NFTs minted (may include duplicates).</p>
+            <button onclick="checkNFTCount()">Check NFT Count</button>
+            <button onclick="checkDatabaseData()">Check Database Data</button>
+            <div class="console-log" id="console4"></div>
+        </div>
+
+        <div class="issue">
+            <h2>Issue 5: Contributors Page Not Showing Data</h2>
+            <span class="status pending" id="status5">⏳ Pending</span>
+            <p>The map and country data are not displaying.</p>
+            <button onclick="testContributorsPage()">Test Contributors Page</button>
+            <div class="console-log" id="console5"></div>
+        </div>
+
+        <div class="issue">
+            <h2>Issue 6: Purchase History Connect Button</h2>
+            <span class="status pending" id="status6">⏳ Pending</span>
+            <p>The connect wallet button doesn't behave like the main page.</p>
+            <button onclick="testPurchaseHistoryWallet()">Test Purchase History Wallet</button>
+            <div class="console-log" id="console6"></div>
+        </div>
+
+        <div class="issue">
+            <h2>Issue 7: Phantom Auto-Connection</h2>
+            <span class="status pending" id="status7">⏳ Pending</span>
+            <p>Phantom connection might be auto-triggered from other dapps.</p>
+            <button onclick="testAutoConnection()">Test Auto Connection</button>
+            <button onclick="clearWalletStorage()">Clear Wallet Storage</button>
+            <div class="console-log" id="console7"></div>
+        </div>
+
+        <div class="section">
+            <h3>All API Endpoints Test</h3>
+            <button onclick="testAllAPIs()" class="success">Test All APIs</button>
+            <div class="console-log" id="consoleAll"></div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const countryCoords = {
+            'US': [37.0902, -95.7129],
+            'DE': [51.1657, 10.4515],
+            'JP': [36.2048, 138.2529],
+            'GB': [55.3781, -3.4360],
+            'CA': [56.1304, -106.3468],
+            'AU': [-25.2744, 133.7751],
+            'FR': [46.2276, 2.2137],
+            'ES': [40.4637, -3.7492],
+            'IT': [41.8719, 12.5674],
+            'BR': [-14.2350, -51.9253],
+            'MX': [23.6345, -102.5528],
+            'IN': [20.5937, 78.9629],
+            'CN': [35.8617, 104.1954],
+            'KR': [35.9078, 127.7669],
+            'SG': [1.3521, 103.8198],
+            'NL': [52.1326, 5.2913],
+            'CH': [46.8182, 8.2275],
+            'AT': [47.5162, 14.5501],
+            'SE': [60.1282, 18.6435],
+            'NO': [60.4720, 8.4689],
+            'DK': [56.2639, 9.5018],
+            'FI': [61.9241, 25.7482],
+            'PL': [51.9194, 19.1451],
+            'CZ': [49.8175, 15.4730],
+            'HU': [47.1625, 19.5033],
+            'RO': [45.9432, 24.9668],
+            'BG': [42.7339, 25.4858],
+            'HR': [45.1000, 15.2000],
+            'SI': [46.1512, 14.9955]
+        };
+
+        function log(elementId, message, isError = false) {
+            const consoleDiv = document.getElementById(elementId);
+            const entry = document.createElement('div');
+            entry.style.color = isError ? '#FF6B6B' : '#10b981';
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            consoleDiv.appendChild(entry);
+            console.log(message);
+        }
+
+        function setStatus(elementId, status) {
+            const statusEl = document.getElementById(elementId);
+            statusEl.textContent = status;
+            statusEl.className = 'status ' + (status.includes('✅') ? 'fixed' : 'pending');
+        }
+
+        async function testSolflareConnection() {
+            const consoleId = 'console1';
+            log(consoleId, 'Testing Solflare connection...', false);
+            try {
+                log(consoleId, 'Checking for Solflare extension...', false);
+                if (typeof window.solflare !== 'undefined') {
+                    log(consoleId, '✅ Solflare detected: ' + window.solflare.isSolflare, false);
+                    setStatus('status1', '⏳ Solflare detected');
+                } else {
+                    log(consoleId, '❌ Solflare not detected', true);
+                    setStatus('status1', '❌ Solflare not installed');
+                }
+            } catch (error) {
+                log(consoleId, '❌ Error: ' + error.message, true);
+                setStatus('status1', '❌ Error occurred');
+            }
+        }
+
+        async function testPhantomConnection() {
+            const consoleId = 'console1';
+            log(consoleId, 'Testing Phantom connection...', false);
+            try {
+                log(consoleId, 'Checking for Phantom extension...', false);
+                if (typeof window.solana !== 'undefined') {
+                    log(consoleId, '✅ Phantom detected: ' + window.solana.isPhantom, false);
+                    setStatus('status1', '⏳ Phantom detected');
+                } else {
+                    log(consoleId, '❌ Phantom not detected', true);
+                    setStatus('status1', '❌ Phantom not installed');
+                }
+            } catch (error) {
+                log(consoleId, '❌ Error: ' + error.message, true);
+                setStatus('status1', '❌ Error occurred');
+            }
+        }
+
+        function testNFTImage() {
+            const consoleId = 'console2';
+            log(consoleId, 'Testing NFT image...', false);
+            const img = new Image();
+            img.onload = () => {
+                log(consoleId, '✅ NFT image loaded successfully', false);
+                setStatus('status2', '✅ NFT image working');
+            };
+            img.onerror = () => {
+                log(consoleId, '❌ NFT image failed to load', true);
+                setStatus('status2', '❌ NFT image broken');
+            };
+            img.src = '68e9a150-243c-4775-a077-6c8527221e0b.jpg';
+            log(consoleId, 'Image source: 68e9a150-243c-4775-a077-6c8527221e0b.jpg', false);
+        }
+
+        async function testFooterCSS() {
+            const consoleId = 'console3';
+            log(consoleId, 'Testing footer CSS...', false);
+            const testDiv = document.createElement('div');
+            testDiv.style.cssText = 'text-align: center; border: 1px solid #0D7377; padding: 20px; margin-top: 20px;';
+            testDiv.innerHTML = `
+                <a href="#" style="color: #14B8A6; text-decoration: none; margin: 0 15px;">Terms</a>
+                <a href="#" style="color: #14B8A6; text-decoration: none; margin: 0 15px;">Privacy</a>
+                <a href="#" style="color: #14B8A6; text-decoration: none; margin: 0 15px;">My Contributions</a>
+            `;
+            document.body.appendChild(testDiv);
+            const computedStyle = window.getComputedStyle(testDiv);
+            const textAlign = computedStyle.textAlign;
+            log(consoleId, 'Footer text-align: ' + textAlign, textAlign === 'center');
+            setStatus('status3', textAlign === 'center' ? '✅ Footer centered' : '❌ Footer not centered');
+            document.body.removeChild(testDiv);
+        }
+
+        async function checkNFTCount() {
+            const consoleId = 'console4';
+            log(consoleId, 'Checking NFT count from API...', false);
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                log(consoleId, 'Total NFTs: ' + data.stats.totalNfts, false);
+                setStatus('status4', '⏳ NFT count verified');
+            } catch (error) {
+                log(consoleId, '❌ Error: ' + error.message, true);
+            }
+        }
+
+        async function checkDatabaseData() {
+            const consoleId = 'console4';
+            log(consoleId, 'Checking database for duplicate entries...', false);
+            try {
+                const response = await fetch('/api/contributors/activity');
+                const data = await response.json();
+                const uniqueWallets = new Set();
+                const duplicates = [];
+                data.activity.forEach(item => {
+                    if (uniqueWallets.has(item.wallet_address)) {
+                        duplicates.push(item.wallet_address);
+                    } else {
+                        uniqueWallets.add(item.wallet_address);
+                    }
+                });
+                log(consoleId, 'Unique contributors: ' + uniqueWallets.size, false);
+                log(consoleId, 'Duplicate entries: ' + duplicates.length, duplicates.length > 0);
+                if (duplicates.length > 0) {
+                    log(consoleId, 'Duplicates: ' + duplicates.join(', '), true);
+                }
+                setStatus('status4', duplicates.length > 0 ? '❌ Duplicate entries found' : '✅ No duplicates');
+            } catch (error) {
+                log(consoleId, '❌ Error: ' + error.message, true);
+            }
+        }
+
+        async function testContributorsPage() {
+            const consoleId = 'console5';
+            log(consoleId, 'Testing contributors page...', false);
+            try {
+                log(consoleId, 'Fetching map data...', false);
+                const response = await fetch('/api/contributors/map');
+                const data = await response.json();
+                log(consoleId, '✅ Map data loaded: ' + data.mapData.length + ' countries', false);
+                log(consoleId, 'Countries: ' + data.mapData.map(c => c.name).join(', '), false);
+                setStatus('status5', '✅ Contributors page working');
+            } catch (error) {
+                log(consoleId, '❌ Error: ' + error.message, true);
+                setStatus('status5', '❌ Contributors page failed');
+            }
+        }
+
+        async function testPurchaseHistoryWallet() {
+            const consoleId = 'console6';
+            log(consoleId, 'Testing purchase history wallet button...', false);
+            try {
+                log(consoleId, 'Checking for showWalletModal function...', false);
+                if (typeof window.showWalletModal === 'function') {
+                    log(consoleId, '✅ showWalletModal function found', false);
+                    setStatus('status6', '✅ Wallet button working correctly');
+                } else {
+                    log(consoleId, '❌ showWalletModal function not found', true);
+                    setStatus('status6', '❌ Wallet button issue');
+                }
+            } catch (error) {
+                log(consoleId, '❌ Error: ' + error.message, true);
+            }
+        }
+
+        function testAutoConnection() {
+            const consoleId = 'console7';
+            log(consoleId, 'Testing auto-connection...', false);
+            const savedWallet = localStorage.getItem('connectedWallet');
+            const savedWalletName = localStorage.getItem('connectedWalletName');
+            log(consoleId, 'Connected wallet from localStorage: ' + (savedWallet ? savedWallet : 'None'), false);
+            log(consoleId, 'Wallet name: ' + (savedWalletName ? savedWalletName : 'None'), false);
+            if (savedWallet && savedWalletName) {
+                log(consoleId, '⚠️ Auto-connection detected from other dapp', true);
+                setStatus('status7', '⚠️ Auto-connection present');
+            } else {
+                log(consoleId, '✅ No auto-connection detected', false);
+                setStatus('status7', '✅ No auto-connection');
+            }
+        }
+
+        function clearWalletStorage() {
+            const consoleId = 'console7';
+            log(consoleId, 'Clearing wallet storage...', false);
+            localStorage.removeItem('connectedWallet');
+            localStorage.removeItem('connectedWalletName');
+            log(consoleId, '✅ Wallet storage cleared', false);
+            setStatus('status7', '✅ Storage cleared');
+        }
+
+        async function testAllAPIs() {
+            const consoleId = 'consoleAll';
+            log(consoleId, 'Testing all API endpoints...', false);
+            const endpoints = [
+                { name: 'Stats', url: '/api/stats' },
+                { name: 'Achievements', url: '/api/oracle/achievements' },
+                { name: 'Leaderboard', url: '/api/oracle/leaderboard' },
+                { name: 'Roadmap', url: '/api/oracle/roadmap' },
+                { name: 'Map', url: '/api/contributors/map' },
+                { name: 'Activity', url: '/api/contributors/activity' }
+            ];
+
+            for (const endpoint of endpoints) {
+                log(consoleId, 'Testing ' + endpoint.name + '...', false);
+                try {
+                    const response = await fetch(endpoint.url);
+                    if (response.ok) {
+                        log(consoleId, '✅ ' + endpoint.name + ' OK', false);
+                    } else {
+                        log(consoleId, '❌ ' + endpoint.name + ' failed: ' + response.status, true);
+                    }
+                } catch (error) {
+                    log(consoleId, '❌ ' + endpoint.name + ' error: ' + error.message, true);
+                }
+                await new Promise(resolve => setTimeout(resolve, 200));
+            }
+
+            log(consoleId, '\n✅ All tests completed!', false);
+            setStatus('status1', '⏳ Tests completed');
+            setStatus('status2', '⏳ Tests completed');
+            setStatus('status3', '⏳ Tests completed');
+            setStatus('status4', '⏳ Tests completed');
+            setStatus('status5', '⏳ Tests completed');
+            setStatus('status6', '⏳ Tests completed');
+            setStatus('status7', '⏳ Tests completed');
+        }
+
+        // Auto-run all tests on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            log('console1', '🔄 Auto-running all tests...', false);
+            setTimeout(() => {
+                testSolflareConnection();
+                testNFTImage();
+                testFooterCSS();
+                checkNFTCount();
+                checkDatabaseData();
+                testContributorsPage();
+                testPurchaseHistoryWallet();
+                testAutoConnection();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

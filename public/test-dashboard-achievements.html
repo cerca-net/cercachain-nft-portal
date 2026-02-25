@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Dashboard Achievements</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        #achievementsContainer {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .achievement {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .achievement-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        .achievement-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .achievement-description {
+            font-size: 0.9em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <h1>Dashboard Achievements Test</h1>
+    <div id="achievementsContainer">
+        <p>Loading achievements...</p>
+    </div>
+
+    <script>
+        async function loadAchievements() {
+            try {
+                console.log('🔄 Loading achievements...');
+                const response = await fetch('/api/oracle/achievements');
+                console.log('Response status:', response.status);
+                const data = await response.json();
+                console.log('Response data:', data);
+
+                if (!data.success) {
+                    throw new Error('API returned false success');
+                }
+
+                if (!data.achievements || data.achievements.length === 0) {
+                    throw new Error('No achievements in response');
+                }
+
+                console.log('✅ Loading achievements successful');
+                displayAchievements(data.achievements);
+            } catch (error) {
+                console.error('❌ Error loading achievements:', error);
+                document.getElementById('achievementsContainer').innerHTML = `
+                    <div style="color: red; padding: 20px;">
+                        <h3>Error Loading Achievements</h3>
+                        <p>${error.message}</p>
+                        <p>Check console for more details.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function displayAchievements(achievements) {
+            console.log('🎨 Displaying achievements:', achievements);
+            const container = document.getElementById('achievementsContainer');
+
+            const icons = {
+                'first_contributor': '🌟',
+                'community_builder': '🤝',
+                'momentum_builder': '⚡',
+                'community_hub': '🌍',
+                'funded_development': '💰',
+                'treasury_backed': '🏦'
+            };
+
+            container.innerHTML = '';
+
+            achievements.forEach(achievement => {
+                const isLocked = !achievement.unlocked;
+                const lockIcon = isLocked ? '🔒 ' : '';
+
+                const achievementEl = document.createElement('div');
+                achievementEl.className = 'achievement';
+                achievementEl.innerHTML = `
+                    <div class="achievement-icon">${icons[achievement.id] || '🎖️'}</div>
+                    <div class="achievement-name">${lockIcon}${achievement.name}</div>
+                    <div class="achievement-description">${achievement.description}</div>
+                    <div style="font-size: 0.8em; color: #999; margin-top: 10px;">
+                        Unlocked: ${isLocked ? 'No' : 'Yes'}
+                    </div>
+                `;
+                container.appendChild(achievementEl);
+            });
+
+            console.log('✅ Achievements displayed successfully');
+        }
+
+        loadAchievements();
+    </script>
+</body>
+</html>

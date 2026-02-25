@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Contributors Map</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: #0a0a0f;
+            color: #F5F0E6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        #map {
+            height: 500px;
+            border: 2px solid #0D7377;
+            border-radius: 16px;
+            margin-top: 20px;
+        }
+        .log {
+            background: #12121a;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 16px;
+            border: 1px solid #0D7377;
+            overflow: auto;
+            max-height: 400px;
+        }
+        .log-entry {
+            margin: 5px 0;
+            padding: 8px;
+            border-bottom: 1px solid rgba(13, 115, 119, 0.3);
+        }
+        .success {
+            color: #14B8A6;
+        }
+        .error {
+            color: #FF6B6B;
+        }
+        .info {
+            color: #00d4ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Test Contributors Map</h1>
+        <div id="map"></div>
+        <div class="log" id="log"></div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const countryCoords = {
+            'US': [37.0902, -95.7129],
+            'DE': [51.1657, 10.4515],
+            'JP': [36.2048, 138.2529],
+            'GB': [55.3781, -3.4360],
+            'CA': [56.1304, -106.3468],
+            'AU': [-25.2744, 133.7751],
+            'FR': [46.2276, 2.2137],
+            'ES': [40.4637, -3.7492],
+            'IT': [41.8719, 12.5674],
+            'BR': [-14.2350, -51.9253],
+            'MX': [23.6345, -102.5528],
+            'IN': [20.5937, 78.9629],
+            'CN': [35.8617, 104.1954],
+            'KR': [35.9078, 127.7669],
+            'SG': [1.3521, 103.8198],
+            'NL': [52.1326, 5.2913],
+            'CH': [46.8182, 8.2275],
+            'AT': [47.5162, 14.5501],
+            'SE': [60.1282, 18.6435],
+            'NO': [60.4720, 8.4689],
+            'DK': [56.2639, 9.5018],
+            'FI': [61.9241, 25.7482],
+            'PL': [51.9194, 19.1451],
+            'CZ': [49.8175, 15.4730],
+            'HU': [47.1625, 19.5033],
+            'RO': [45.9432, 24.9668],
+            'BG': [42.7339, 25.4858],
+            'HR': [45.1000, 15.2000],
+            'SI': [46.1512, 14.9955]
+        };
+
+        const countryMarkers = {};
+
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logDiv.appendChild(entry);
+            console.log(message);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            log('🌍 Test Contributors Map initialized');
+            initMap();
+            loadMapData();
+        });
+
+        function initMap() {
+            try {
+                log('📍 Initializing map...');
+                map = L.map('map', {
+                    scrollWheelZoom: false,
+                    dragging: false,
+                    zoomControl: false,
+                    attributionControl: false
+                }).setView([20, 0], 2);
+
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                    attribution: '© OpenStreetMap contributors © CARTO',
+                    maxZoom: 19
+                }).addTo(map);
+
+                log('✅ Map initialized successfully', 'success');
+            } catch (error) {
+                log(`❌ Error initializing map: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        async function loadMapData() {
+            try {
+                log('🔄 Loading map data...');
+                const response = await fetch('/api/contributors/map');
+                const data = await response.json();
+                log(`✅ Loaded ${data.mapData.length} countries`, 'success');
+                displayCountries(data.mapData);
+                addMarkersToMap(data.mapData);
+            } catch (error) {
+                log(`❌ Error loading map data: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        function displayCountries(countries) {
+            const container = document.getElementById('countryGrid');
+            if (!container) return;
+
+            container.innerHTML = '';
+            countries.forEach(country => {
+                const countryEl = document.createElement('div');
+                countryEl.className = 'country-item';
+                countryEl.innerHTML = `
+                    <div class="country-info">
+                        <div class="country-flag">${getFlagEmoji(country.code)}</div>
+                        <div>
+                            <div class="country-name">${country.name}</div>
+                            <div class="country-code">${country.code}</div>
+                        </div>
+                    </div>
+                    <div class="country-stats">
+                        <div class="country-contributors">${country.contributor_count} contributors</div>
+                        <div class="country-nfts">${country.nft_count} NFTs</div>
+                        <div class="country-sol">${country.total_sol.toFixed(1)} SOL</div>
+                    </div>
+                `;
+
+                countryEl.addEventListener('click', () => {
+                    highlightCountryOnMap(country.code, country.name);
+                });
+
+                container.appendChild(countryEl);
+            });
+        }
+
+        function getFlagEmoji(countryCode) {
+            return countryCode.toUpperCase().replace(/./g, char =>
+                String.fromCodePoint(127397 + char.charCodeAt())
+            );
+        }
+
+        function addMarkersToMap(countries) {
+            if (!countries || countries.length === 0) return;
+
+            countries.forEach(country => {
+                const coords = countryCoords[country.code];
+                if (coords && coords[0] !== 0) {
+                    const marker = L.circleMarker([coords[0], coords[1]], {
+                        radius: 8,
+                        fillColor: '#14B8A6',
+                        color: '#0D7377',
+                        weight: 1,
+                        opacity: 0.9,
+                        fillOpacity: 0.7
+                    }).addTo(map);
+
+                    marker.bindPopup(`
+                        <div style="text-align: center; padding: 5px;">
+                            <strong>${country.name}</strong><br>
+                            <span style="color: #14B8A6; font-size: 16px; font-weight: bold;">${country.contributor_count}</span> contributors
+                        </div>
+                    `);
+
+                    countryMarkers[country.code] = marker;
+                }
+            });
+        }
+
+        function highlightCountryOnMap(countryCode, countryName) {
+            const marker = countryMarkers[countryCode];
+            if (marker) {
+                marker.openPopup();
+                map.setView(marker.getLatLng(), 4, {
+                    animate: true,
+                    duration: 1
+                });
+            }
+        }
+    </script>
+</body>
+</html>

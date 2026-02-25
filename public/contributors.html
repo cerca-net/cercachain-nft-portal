@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Contributors - ATLAS Network</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --atlas-teal: #0D7377;
+            --atlas-teal-light: #14B8A6;
+            --coral: #FF6B6B;
+            --coral-orange: #F97316;
+            --sand: #F5F0E6;
+            --dark: #0a0a0f;
+            --dark-card: #12121a;
+            --holo-blue: #00d4ff;
+            --holo-green: #10b981;
+            --holo-purple: #9c27b0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--dark);
+            color: var(--sand);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            color: var(--atlas-teal-light);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 0.95em;
+            padding: 8px 0;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--atlas-teal-light);
+            border-bottom-color: var(--atlas-teal);
+        }
+
+        /* Page Header */
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 42px;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, var(--atlas-teal-light), var(--coral));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-subtitle {
+            font-size: 18px;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        /* Map Section */
+        .map-section {
+            background: linear-gradient(135deg, rgba(13, 115, 119, 0.08), rgba(20, 184, 166, 0.05));
+            border: 1px solid rgba(13, 115, 119, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: var(--atlas-teal-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #map {
+            height: 500px;
+            border-radius: 12px;
+            border: 1px solid rgba(13, 115, 119, 0.3);
+            background: var(--dark-card);
+        }
+
+        /* Country Grid */
+        .country-grid {
+            background: linear-gradient(135deg, rgba(13, 115, 119, 0.08), rgba(20, 184, 166, 0.05));
+            border: 1px solid rgba(13, 115, 119, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+        }
+
+        .country-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .country-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            border-left: 3px solid var(--atlas-teal);
+            transition: all 0.3s;
+        }
+
+        .country-item:hover {
+            background: rgba(255,255,255,0.08);
+            transform: translateX(5px);
+        }
+
+        .country-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .country-flag {
+            font-size: 20px;
+        }
+
+        .country-name {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .country-code {
+            font-size: 12px;
+            opacity: 0.7;
+            background: rgba(13, 115, 119, 0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .country-stats {
+            text-align: right;
+            font-size: 14px;
+        }
+
+        .country-contributors {
+            color: var(--coral);
+            font-weight: 600;
+        }
+
+        .country-nfts {
+            color: var(--atlas-teal-light);
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .country-sol {
+            color: var(--holo-green);
+            font-size: 11px;
+        }
+
+        /* Recent Activity */
+        .activity-section {
+            background: linear-gradient(135deg, rgba(13, 115, 119, 0.08), rgba(20, 184, 166, 0.05));
+            border: 1px solid rgba(13, 115, 119, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            border-left: 3px solid var(--atlas-teal);
+            transition: all 0.3s;
+        }
+
+        .activity-item:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .activity-info {
+            flex: 1;
+        }
+
+        .activity-wallet {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: var(--atlas-teal-light);
+            margin-bottom: 4px;
+        }
+
+        .activity-details {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .activity-country {
+            color: var(--coral);
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .activity-amount {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--coral);
+        }
+
+        .activity-date {
+            font-size: 12px;
+            opacity: 0.6;
+        }
+
+        /* Loading States */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            opacity: 0.6;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            opacity: 0.6;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: var(--atlas-teal-light);
+        }
+
+        /* Error States */
+        .error-state {
+            text-align: center;
+            padding: 40px;
+            opacity: 0.7;
+        }
+
+        .error-state h3 {
+            color: var(--coral);
+            margin-bottom: 10px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: 60px;
+        }
+
+        footer a {
+            color: var(--atlas-teal-light);
+            text-decoration: none;
+            margin: 0 15px;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        footer a:hover {
+            color: var(--coral);
+        }
+
+        .footer-disclaimer {
+            margin-top: 20px;
+            font-size: 12px;
+            opacity: 0.7;
+            line-height: 1.5;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            #map {
+                height: 400px;
+            }
+            
+            .page-title {
+                font-size: 32px;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+            
+            .country-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            
+            .activity-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">ATLAS NETWORK</div>
+            <nav class="nav-links">
+                <a href="/">Contribute</a>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/contributors" class="active">Global Map</a>
+                <a href="/purchase-history">My Contributions</a>
+            </nav>
+        </header>
+
+        <div class="page-header">
+            <h1 class="page-title">Global Contributors</h1>
+            <p class="page-subtitle">See where ATLAS supporters are located worldwide</p>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+            <!-- Map Section -->
+            <div class="map-section">
+                <h2 class="section-title">🌍 Global Distribution</h2>
+                <div id="map"></div>
+            </div>
+
+            <!-- Country List Section -->
+            <div class="country-grid">
+                <h2 class="section-title">🏆 Top Countries</h2>
+                <div class="country-list" id="countryGrid">
+                    <div class="loading">Loading countries...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity Section -->
+        <div class="activity-section">
+            <h2 class="section-title">📈 Recent Global Activity</h2>
+            <div class="activity-list" id="activityContainer">
+                <div class="loading">Loading activity...</div>
+            </div>
+        </div>
+
+        <footer>
+            <a href="/terms">Terms of Contribution</a>
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/purchase-history">My Contributions</a>
+            <p class="footer-disclaimer">
+                ⚠️ This is NOT an investment. NFTs are digital collectibles acknowledging 
+                community support for ATLAS development. No guarantees of future rewards. 
+                Contributions are voluntary and non-refundable. By participating, you 
+                acknowledge the risks and agree to the terms.
+            </p>
+        </footer>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/wallet-manager.js"></script>
+    <script>
+        // Global Contributors Map JavaScript
+        let map;
+        let countryCoords = {
+            'US': [37.0902, -95.7129],
+            'DE': [51.1657, 10.4515],
+            'JP': [36.2048, 138.2529],
+            'GB': [55.3781, -3.4360],
+            'CA': [56.1304, -106.3468],
+            'AU': [-25.2744, 133.7751],
+            'FR': [46.2276, 2.2137],
+            'ES': [40.4637, -3.7492],
+            'IT': [41.8719, 12.5674],
+            'BR': [-14.2350, -51.9253],
+            'MX': [23.6345, -102.5528],
+            'IN': [20.5937, 78.9629],
+            'CN': [35.8617, 104.1954],
+            'KR': [35.9078, 127.7669],
+            'SG': [1.3521, 103.8198],
+            'NL': [52.1326, 5.2913],
+            'CH': [46.8182, 8.2275],
+            'AT': [47.5162, 14.5501],
+            'SE': [60.1282, 18.6435],
+            'NO': [60.4720, 8.4689],
+            'DK': [56.2639, 9.5018],
+            'FI': [61.9241, 25.7482],
+            'PL': [51.9194, 19.1451],
+            'CZ': [49.8175, 15.4730],
+            'HU': [47.1625, 19.5033],
+            'RO': [45.9432, 24.9668],
+            'BG': [42.7339, 25.4858],
+            'HR': [45.1000, 15.2000],
+            'SI': [46.1512, 14.9955],
+            'SK': [48.6690, 19.6990],
+            'EE': [58.5953, 25.0136],
+            'LV': [56.8796, 24.6032],
+            'LT': [55.1694, 23.8813],
+            'IE': [53.1424, -7.6921],
+            'PT': [39.3999, -8.2245],
+            'GR': [39.0742, 21.8243],
+            'TR': [38.9637, 35.2433],
+            'RU': [61.5240, 105.3188],
+            'UA': [48.3794, 31.1656],
+            'BY': [53.7098, 27.9534],
+            'MD': [47.4116, 28.3699],
+            'AL': [41.1533, 20.1683],
+            'BA': [43.9159, 17.6791],
+            'ME': [42.7087, 19.3744],
+            'MK': [41.6086, 21.7453],
+            'RS': [44.0165, 21.0059],
+            'XK': [42.6026, 20.9030],
+            'IS': [64.9631, -19.0208],
+            'LI': [47.1660, 9.5554],
+            'MC': [43.7503, 7.4128],
+            'SM': [43.9424, 12.4578],
+            'VA': [41.9029, 12.4534],
+            'AD': [42.5463, 1.6016],
+            'LU': [49.8153, 6.1296],
+            'MT': [35.9375, 14.3754],
+            'CY': [35.1264, 33.4299],
+            'AM': [40.0691, 45.0382],
+            'AZ': [40.1431, 47.5769],
+            'GE': [42.3154, 43.3569],
+            'KZ': [48.0196, 66.9237],
+            'KG': [41.2044, 74.7661],
+            'TJ': [38.8610, 71.2761],
+            'TM': [38.9697, 59.5563],
+            'UZ': [41.3775, 64.5853],
+            'MN': [46.8625, 103.8467],
+            'KP': [40.3399, 127.5101],
+            'VN': [14.0583, 108.2772],
+            'TH': [15.8700, 100.9925],
+            'MY': [4.2105, 101.9758],
+            'ID': [-0.7893, 113.9213],
+            'PH': [12.8797, 121.7740],
+            'SG': [1.3521, 103.8198],
+            'BN': [4.5353, 114.7277],
+            'TL': [-8.8742, 125.7275],
+            'LA': [19.8563, 102.4955],
+            'MM': [21.9162, 95.9560],
+            'KH': [12.5657, 104.9910],
+            'AF': [33.9391, 67.7100],
+            'PK': [30.3753, 69.3451],
+            'BD': [23.6850, 90.3563],
+            'LK': [7.8731, 80.7718],
+            'MV': [3.2028, 73.2207],
+            'NP': [28.3949, 84.1240],
+            'BT': [27.5142, 90.4336],
+            'IR': [32.4279, 53.6880],
+            'IQ': [33.2232, 43.6793],
+            'SY': [34.8021, 38.9968],
+            'LB': [33.8547, 35.8623],
+            'JO': [30.5852, 36.2384],
+            'IL': [31.0461, 34.8516],
+            'PS': [31.9522, 35.2332],
+            'EG': [26.8206, 30.8025],
+            'LY': [26.3351, 17.2283],
+            'TN': [33.8869, 9.5375],
+            'DZ': [28.0339, 1.6596],
+            'MA': [31.7917, -7.0926],
+            'SD': [12.8628, 30.2176],
+            'SS': [6.8770, 31.3070],
+            'TD': [15.4542, 18.7322],
+            'NE': [17.6078, 8.0817],
+            'ML': [17.5707, -3.9962],
+            'MR': [21.0079, -10.9408],
+            'SN': [14.4974, -14.4524],
+            'GM': [13.4432, -15.3101],
+            'GW': [11.8037, -15.1804],
+            'GN': [9.9456, -9.6966],
+            'SL': [8.4606, -11.7799],
+            'LR': [6.4281, -9.4295],
+            'CI': [7.5400, -5.5471],
+            'GH': [7.9465, -1.0232],
+            'TG': [8.6195, 0.8248],
+            'BJ': [9.3077, 2.3158],
+            'BF': [12.2383, -1.5616],
+            'CM': [7.3697, 12.3547],
+            'CF': [6.6111, 20.9394],
+            'GA': [-0.8037, 11.6094],
+            'GQ': [1.6508, 10.2679],
+            'ST': [0.1864, 6.6131],
+            'CG': [-0.2280, 15.8277],
+            'CD': [-4.0383, 21.7587],
+            'AO': [-11.2027, 17.8739],
+            'ZM': [-13.2543, 27.9301],
+            'ZW': [-19.0154, 29.1549],
+            'BW': [-22.3285, 24.6849],
+            'NA': [-22.9576, 18.4904],
+            'SZ': [-26.5225, 31.4659],
+            'LS': [-29.6099, 28.2336],
+            'ZA': [-30.5595, 22.9375],
+            'MZ': [-18.6657, 35.5296],
+            'MG': [-18.7669, 46.8691],
+            'MU': [-20.3484, 57.5522],
+            'SC': [-4.6796, 55.4920],
+            'KM': [-11.8755, 43.8722],
+            'DJ': [11.8251, 42.5903],
+            'ER': [15.1794, 39.7823],
+            'SO': [5.1521, 46.1996],
+            'ET': [9.1450, 40.4897],
+            'KE': [-0.0236, 37.9062],
+            'UG': [1.3733, 32.2903],
+            'TZ': [-6.3690, 34.8888],
+            'RW': [-1.9403, 29.8739],
+            'BI': [-3.3731, 29.9189],
+            'MW': [-13.2543, 34.3015],
+            'ZM': [-13.2543, 27.9301],
+            'ZW': [-19.0154, 29.1549],
+            'BW': [-22.3285, 24.6849],
+            'NA': [-22.9576, 18.4904],
+            'AU': [-25.2744, 133.7751],
+            'NZ': [-40.9006, 174.8860],
+            'FJ': [-16.5782, 179.4143],
+            'NC': [-20.9043, 165.6180],
+            'VU': [-15.3767, 166.9592],
+            'SB': [-9.6457, 160.1562],
+            'TO': [-21.1789, -175.1982],
+            'WS': [-13.7590, -172.1046],
+            'KI': [1.8700, -157.3300],
+            'TV': [-7.1095, 177.6493],
+            'NR': [-0.5228, 166.9315],
+            'PW': [7.5150, 134.5825],
+            'FM': [7.4256, 150.5508],
+            'MH': [7.1315, 171.1845],
+            'PF': [-17.6797, -149.4068],
+            'CK': [-21.2367, -159.7777],
+            'NU': [-19.0544, -169.8672],
+            'TK': [-8.9674, -171.8499],
+            'WF': [-13.7688, -177.1561],
+            'AS': [-14.2710, -170.1322],
+            'GU': [13.4443, 144.7937],
+            'MP': [15.0979, 145.6739],
+            'VI': [18.3358, -64.8963],
+            'PR': [18.2208, -66.5901],
+            'AI': [18.2206, -63.0686],
+            'AG': [17.0608, -61.7964],
+            'AW': [12.5211, -69.9683],
+            'BS': [25.0343, -77.3963],
+            'BB': [13.1939, -59.5432],
+            'BZ': [17.1899, -88.4976],
+            'BM': [32.3214, -64.7574],
+            'VG': [18.4207, -64.6400],
+            'KY': [19.3133, -81.2546],
+            'DM': [15.4150, -61.3710],
+            'DO': [18.7357, -70.1627],
+            'GD': [12.2628, -61.6042],
+            'HT': [18.9712, -72.2852],
+            'JM': [18.1096, -77.2975],
+            'MS': [16.7425, -62.1874],
+            'KN': [17.3578, -62.7830],
+            'LC': [13.9094, -60.9789],
+            'VC': [12.9843, -61.2872],
+            'TT': [10.6918, -61.2225],
+            'TC': [21.6940, -71.7979],
+            'VI': [18.3358, -64.8963]
+        };
+
+        // Contributors Map JavaScript
+        let countryMarkers = {};
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🌍 ATLAS Global Contributors Map initialized');
+            initMap();
+            loadMapData();
+        });
+
+        /**
+         * Initialize the map
+         */
+        function initMap() {
+            map = L.map('map', {
+                scrollWheelZoom: false,
+                dragging: false,
+                zoomControl: false,
+                attributionControl: false
+            }).setView([20, 0], 2);
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                attribution: '© OpenStreetMap contributors © CARTO',
+                maxZoom: 19
+            }).addTo(map);
+        }
+
+        /**
+         * Load map data
+         */
+        async function loadMapData() {
+            try {
+                // Load countries and activity in parallel
+                await Promise.all([
+                    loadCountries(),
+                    loadActivity()
+                ]);
+            } catch (error) {
+                console.error('❌ Error loading map data:', error);
+                showError('Failed to load map data');
+            }
+        }
+
+        /**
+         * Load countries data
+         */
+        async function loadCountries() {
+            try {
+                const response = await fetch('/api/contributors/map');
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayCountries(data.mapData);
+                    addMarkersToMap(data.mapData);
+                } else {
+                    throw new Error('Failed to load countries');
+                }
+            } catch (error) {
+                console.error('❌ Error loading countries:', error);
+                displayCountriesError();
+            }
+        }
+
+        /**
+         * Display countries in grid
+         */
+        function displayCountries(countries) {
+            const container = document.getElementById('countryGrid');
+            if (!container) return;
+            
+            if (!countries || countries.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No Countries Yet</h3>
+                        <p>Contributors from around the world will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            countries.forEach(country => {
+                const countryEl = document.createElement('div');
+                countryEl.className = 'country-item';
+                countryEl.innerHTML = `
+                    <div class="country-info">
+                        <div class="country-flag">${getFlagEmoji(country.code)}</div>
+                        <div>
+                            <div class="country-name">${country.name}</div>
+                            <div class="country-code">${country.code}</div>
+                        </div>
+                    </div>
+                    <div class="country-stats">
+                        <div class="country-contributors">${country.contributor_count} contributors</div>
+                        <div class="country-nfts">${country.nft_count} NFTs</div>
+                        <div class="country-sol">${country.total_sol.toFixed(1)} SOL</div>
+                    </div>
+                `;
+                
+                // Add click event to highlight on map
+                countryEl.addEventListener('click', () => {
+                    highlightCountryOnMap(country.code, country.name);
+                });
+                
+                container.appendChild(countryEl);
+            });
+        }
+
+        /**
+         * Display countries error
+         */
+        function displayCountriesError() {
+            const container = document.getElementById('countryGrid');
+            if (!container) return;
+            
+            container.innerHTML = `
+                <div class="error-state">
+                    <h3>❌ Countries Unavailable</h3>
+                    <p>Unable to load country data. Please refresh the page.</p>
+                </div>
+            `;
+        }
+
+        /**
+         * Add markers to map
+         */
+        function addMarkersToMap(countries) {
+            if (!countries || countries.length === 0) return;
+            
+            countries.forEach(country => {
+                const coords = countryCoords[country.code];
+                if (coords && coords[0] !== 0) {
+                    // Simple dot marker - uniform size
+                    const marker = L.circleMarker([coords[0], coords[1]], {
+                        radius: 8,
+                        fillColor: '#14B8A6',
+                        color: '#0D7377',
+                        weight: 1,
+                        opacity: 0.9,
+                        fillOpacity: 0.7
+                    }).addTo(map);
+
+                    marker.bindPopup(`
+                        <div style="text-align: center; padding: 5px;">
+                            <strong>${country.name}</strong><br>
+                            <span style="color: #14B8A6; font-size: 16px; font-weight: bold;">${country.contributor_count}</span> contributors
+                        </div>
+                    `);
+                    
+                    countryMarkers[country.code] = marker;
+                }
+            });
+        }
+
+        /**
+         * Highlight country on map
+         */
+        function highlightCountryOnMap(countryCode, countryName) {
+            const marker = countryMarkers[countryCode];
+            if (marker) {
+                // Open popup and center map
+                marker.openPopup();
+                map.setView(marker.getLatLng(), 4, {
+                    animate: true,
+                    duration: 1
+                });
+            }
+        }
+
+        /**
+         * Load recent activity
+         */
+        async function loadActivity() {
+            try {
+                const response = await fetch('/api/contributors/activity');
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayActivity(data.activity);
+                } else {
+                    throw new Error('Failed to load activity');
+                }
+            } catch (error) {
+                console.error('❌ Error loading activity:', error);
+                displayActivityError();
+            }
+        }
+
+        /**
+         * Display recent activity
+         */
+        function displayActivity(activity) {
+            const container = document.getElementById('activityContainer');
+            if (!container) return;
+            
+            if (!activity || activity.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No Activity Yet</h3>
+                        <p>Recent contributions will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            activity.forEach(item => {
+                const activityEl = document.createElement('div');
+                activityEl.className = 'activity-item';
+                activityEl.innerHTML = `
+                    <div class="activity-info">
+                        <div class="activity-wallet">${item.wallet_address.slice(0, 8)}...${item.wallet_address.slice(-4)}</div>
+                        <div class="activity-details">
+                            ${item.quantity} NFT${item.quantity > 1 ? 's' : ''} • ${item.country || 'Unknown'}
+                        </div>
+                    </div>
+                    <div class="activity-amount">${item.amount} SOL</div>
+                    <div class="activity-date">${formatDate(item.date)}</div>
+                `;
+                container.appendChild(activityEl);
+            });
+        }
+
+        /**
+         * Display activity error
+         */
+        function displayActivityError() {
+            const container = document.getElementById('activityContainer');
+            if (!container) return;
+            
+            container.innerHTML = `
+                <div class="error-state">
+                    <h3>❌ Activity Unavailable</h3>
+                    <p>Unable to load activity. Please refresh the page.</p>
+                </div>
+            `;
+        }
+
+        /**
+         * Get flag emoji from country code
+         */
+        function getFlagEmoji(countryCode) {
+            return countryCode.toUpperCase().replace(/./g, char => 
+                String.fromCodePoint(127397 + char.charCodeAt())
+            );
+        }
+
+        /**
+         * Format date
+         */
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            if (diffDays < 7) return `${diffDays}d ago`;
+            
+            return date.toLocaleDateString();
+        }
+
+        /**
+         * Show error message
+         */
+        function showError(message) {
+            // You could implement a toast notification system here
+            console.error('❌ Error:', message);
+        }
+
+        /**
+         * Auto-refresh data every 30 seconds
+         */
+        setInterval(() => {
+            console.log('🔄 Auto-refreshing map data...');
+            loadMapData();
+        }, 30000);
+    </script>
+</body>
+</html>

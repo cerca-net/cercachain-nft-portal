@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Achievements</title>
+</head>
+<body>
+    <h1>Test Achievements API</h1>
+    <div id="results"></div>
+
+    <script>
+        async function testAchievements() {
+            const results = document.getElementById('results');
+            try {
+                console.log('🔄 Testing achievements API...');
+                const response = await fetch('/api/oracle/achievements');
+                console.log('Response status:', response.status);
+                const data = await response.json();
+                console.log('Response data:', data);
+                
+                results.innerHTML = `
+                    <pre style="background: #f0f0f0; padding: 20px; overflow: auto;">
+${JSON.stringify(data, null, 2)}
+                    </pre>
+                `;
+            } catch (error) {
+                console.error('❌ Error:', error);
+                results.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+            }
+        }
+
+        testAchievements();
+    </script>
+</body>
+</html>

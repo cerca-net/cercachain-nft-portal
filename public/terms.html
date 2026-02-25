@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms of Contribution - ATLAS Network</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --atlas-teal: #0D7377;
+            --atlas-teal-light: #14B8A6;
+            --coral: #FF6B6B;
+            --coral-orange: #F97316;
+            --sand: #F5F0E6;
+            --dark: #0a0a0f;
+            --dark-card: #12121a;
+            --holo-blue: #00d4ff;
+            --holo-green: #10b981;
+            --holo-purple: #9c27b0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--dark);
+            color: var(--sand);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            color: var(--atlas-teal-light);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 0.95em;
+            padding: 8px 0;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--atlas-teal-light);
+            border-bottom-color: var(--atlas-teal);
+        }
+
+        /* Content */
+        .content {
+            background: linear-gradient(135deg, rgba(13, 115, 119, 0.08), rgba(20, 184, 166, 0.05));
+            border: 1px solid rgba(13, 115, 119, 0.2);
+            border-radius: 16px;
+            padding: 40px;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 36px;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, var(--atlas-teal-light), var(--coral));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            margin: 30px 0 15px 0;
+            color: var(--atlas-teal-light);
+        }
+
+        h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            margin: 20px 0 10px 0;
+            color: var(--coral);
+        }
+
+        p {
+            margin-bottom: 15px;
+            font-size: 16px;
+            color: rgba(245, 240, 230, 0.9);
+        }
+
+        strong {
+            color: var(--atlas-teal-light);
+            font-weight: 600;
+        }
+
+        ul {
+            margin: 15px 0;
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            font-size: 15px;
+            color: rgba(245, 240, 230, 0.85);
+        }
+
+        .highlight-box {
+            background: rgba(13, 115, 119, 0.1);
+            border-left: 4px solid var(--atlas-teal);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .warning-box {
+            background: rgba(255, 107, 107, 0.1);
+            border-left: 4px solid var(--coral);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .acceptance-section {
+            background: rgba(16, 185, 129, 0.1);
+            border: 2px solid var(--holo-green);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .last-updated {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: 60px;
+        }
+
+        footer a {
+            color: var(--atlas-teal-light);
+            text-decoration: none;
+            margin: 0 15px;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        footer a:hover {
+            color: var(--coral);
+        }
+
+        .footer-disclaimer {
+            margin-top: 20px;
+            font-size: 12px;
+            opacity: 0.7;
+            line-height: 1.5;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .content {
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 28px;
+            }
+            
+            h2 {
+                font-size: 20px;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">ATLAS NETWORK</div>
+            <nav class="nav-links">
+                <a href="/">Contribute</a>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/contributors">Global Map</a>
+                <a href="/purchase-history">My Contributions</a>
+            </nav>
+        </header>
+
+        <div class="content">
+            <h1>Terms of Contribution</h1>
+            <p class="last-updated">Last updated: February 24, 2026</p>
+
+            <div class="warning-box">
+                <p><strong>Important Notice:</strong> Please read these terms carefully before contributing. This is a community support initiative, not an investment opportunity.</p>
+            </div>
+
+            <h2>1. Community Support Nature</h2>
+            
+            <p><strong>This is a community support initiative, not an investment opportunity.</strong> You are contributing to ATLAS development as a community contributor.</p>
+            
+            <p>Our team is building this product but has limited funds, so we're creating NFTs to connect with supporters who we call contributors. We would love some support so we can continue development.</p>
+            
+            <div class="highlight-box">
+                <p><strong>Key Point:</strong> The NFTs serve as a way to get in touch with our supporters and potentially provide them with benefits from development - but this is "maybe" and not guaranteed.</p>
+            </div>
+
+            <h2>2. Digital Collectible Status</h2>
+            
+            <p>The NFT you receive is a <strong>digital collectible</strong> acknowledging your community support. It has no intrinsic monetary value and is <strong>not investment advice</strong>.</p>
+            
+            <p>While we value our contributors and may provide benefits from development in the future, this is <strong>"maybe" and not guaranteed</strong>. That's the key point - we don't make promises about future returns, benefits, or rewards.</p>
+            
+            <div class="warning-box">
+                <p><strong>Important:</strong> This is "maybe" not guaranteed. We value our contributors, but we cannot promise specific benefits or returns.</p>
+            </div>
+
+            <h2>3. Contributor Status</h2>
+            
+            <p>You are a <strong>contributor/participant</strong>, not someone with legal rights. This means you are:</p>
+            <ul>
+                <li>A participant in our community</li>
+                <li>A contributor who supports our project development</li>
+                <li>A community member, not someone with legal entitlements</li>
+            </ul>
+            
+            <p>This is about community participation, not legal rights or entitlements.</p>
+
+            <h2>4. Treasury Usage</h2>
+            
+            <p>All contributions go directly to the ATLAS treasury for <strong>operational expenses</strong> of the project development. This includes but is not limited to:</p>
+            <ul>
+                <li>Development team expenses</li>
+                <li>Operational costs</li>
+                <li>Project maintenance</li>
+                <li>Community building activities</li>
+                <li>Technical infrastructure</li>
+            </ul>
+
+            <h2>5. Future Benefits (Maybe, Not Guaranteed)</h2>
+            
+            <p>There <strong>may be protocol rewards or benefits</strong> in the future, but this is <strong>not guaranteed</strong>. We don't make promises about:</p>
+            <ul>
+                <li>Future returns or profits</li>
+                <li>Specific benefits or rewards</li>
+                <li>Timeline for any potential benefits</li>
+                <li>Nature or value of any future benefits</li>
+                <li>Guaranteed outcomes or results</li>
+            </ul>
+            
+            <p>Any future benefits would be at our discretion and depend on project success, available resources, and community needs.</p>
+
+            <h2>6. Non-Refundable Contributions</h2>
+            
+            <p><strong>Contributions are non-refundable.</strong> Once you contribute, the transaction cannot be reversed due to:</p>
+            <ul>
+                <li>The immutable nature of blockchain transactions</li>
+                <li>Immediate use of funds for development</li>
+                <li>Administrative complexity of refunds</li>
+                <li>Decentralized nature of the system</li>
+            </ul>
+
+            <h2>7. Technical Risks</h2>
+            
+            <p>You understand and accept all risks associated with Solana blockchain technology, including:</p>
+            <ul>
+                <li>Smart contract risks and vulnerabilities</li>
+                <li>Network congestion and transaction delays</li>
+                <li>Transaction failures or reversals</li>
+                <li>Wallet security and private key risks</li>
+                <li>Blockchain network issues or outages</li>
+                <li>Protocol changes or updates</li>
+            </ul>
+            
+            <p>These are well-known risks of using Solana that you would already be aware of if you're using the Solana blockchain.</p>
+
+            <h2>8. Digital Collectible Status</h2>
+            
+            <p><strong>This is a digital collectible, not a promise or investment.</strong> It is <strong>NOT an investment product</strong>.</p>
+            
+            <div class="warning-box">
+                <p><strong>Final Reminder:</strong> This is a digital collectible acknowledging community support. It is NOT an investment, NOT a promise of returns, and NOT guaranteed to provide any specific benefits.</p>
+            </div>
+
+            <h2>9. Data Collection and Privacy</h2>
+            
+            <p>We collect minimal data to provide our service:</p>
+            <ul>
+                <li><strong>Wallet Address:</strong> Only to identify contributions and show contribution history</li>
+                <li><strong>Approximate Location:</strong> Only country-level data to show contributor distribution globally</li>
+                <li><strong>Transaction Data:</strong> Only contribution details (quantity, amount, date)</li>
+                <li><strong>No Personal Data:</strong> We don't collect names, emails, or other personal information</li>
+            </ul>
+
+            <h2>10. Regulatory Compliance</h2>
+            
+            <p>You confirm compliance with all applicable laws in your jurisdiction and acknowledge that:</p>
+            <ul>
+                <li>This is a digital collectible, not a security or investment</li>
+                <li>Contributions are voluntary community support</li>
+                <li>No guaranteed returns or benefits are promised</li>
+                <li>All blockchain transactions are your responsibility</li>
+            </ul>
+
+            <div class="acceptance-section">
+                <p><strong>By contributing to ATLAS, you acknowledge that you have read, understood, and agree to these terms.</strong></p>
+                <p>You understand this is community support for a digital collectible, not an investment.</p>
+            </div>
+        </div>
+
+        <div class="last-updated">
+            <p>This terms of contribution was last updated on February 24, 2026.</p>
+            <p>By using the ATLAS platform, you acknowledge that you have read and understood these terms.</p>
+        </div>
+
+        <footer>
+            <a href="/">Contribute</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/contributors">Global Map</a>
+            <a href="/purchase-history">My Contributions</a>
+            <p class="footer-disclaimer">
+                ⚠️ This is NOT an investment. NFTs are digital collectibles acknowledging 
+                community support for ATLAS development. No guarantees of future rewards. 
+                Contributions are voluntary and non-refundable. By participating, you 
+                acknowledge the risks and agree to the terms.
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // Terms JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('📜 ATLAS Terms of Contribution loaded');
+            
+            // Add smooth scrolling for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+            
+            // Add subtle animations to info cards
+            const infoCards = document.querySelectorAll('.info-card');
+            infoCards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.style.animation = 'fadeIn 0.6s ease forwards';
+            });
+        });
+    </script>
+</body>
+</html>

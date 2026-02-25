@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: cercachain-nft-portal
+    env: node
+    plan: free
+    buildCommand: npm install --production
+    startCommand: node server/server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+    healthCheckPath: /health
+    disk:
+      name: data
+      mountPath: /server
+      sizeGB: 1
